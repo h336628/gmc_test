@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMC 基因婚配中心 - 深度適性測驗</title>
+    <style>
+        :root {
+            --primary-pink: #ff8fab;
+            --secondary-pink: #fb6f92;
+            --tech-blue: #4a6fa5;
+            --tech-dark: #2c3e50;
+            --bg-color: #fff0f3;
+            --card-bg: #ffffff;
+            --text-dark: #333;
+            --text-gray: #666;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang TC", "Microsoft JhengHei", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(90deg, rgba(74, 111, 165, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(74, 111, 165, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            width: 100%;
+            /* 修改處：將寬度調整為 450px，讓圖片呈現 450x450 的大小 */
+            max-width: 450px; 
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(74, 111, 165, 0.15);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+
+        /* 頂部裝飾條 */
+        .header-bar {
+            background: linear-gradient(90deg, var(--tech-blue), var(--primary-pink));
+            height: 4px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .content {
+            padding: 30px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* LOGO 與 封面圖 */
+        .logo-img {
+            width: 120px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: auto;
+            max-height: 300px; /* 配合變窄的寬度稍微調整高度 */
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+            color: var(--tech-dark);
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 0.8rem;
+            color: var(--tech-blue);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .description {
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            text-align: left;
+            width: 100%;
+        }
+
+        /* 按鈕樣式 */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: #fff5f8;
+            border-color: var(--primary-pink);
+            transform: translateX(5px);
+            color: var(--secondary-pink);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--tech-blue), var(--secondary-pink));
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            border: none;
+            margin-top: auto;
+            font-size: 1.1rem;
+        }
+        
+        .btn-start:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* 進度條 */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: #eee;
+            margin-bottom: 25px;
+            border-radius: 2px;
+            overflow: hidden;
+            align-self: flex-start;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--tech-blue);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* 隱藏/顯示控制 */
+        .screen {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 問題頁面 */
+        #question-text {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: var(--tech-dark);
+            font-weight: bold;
+            text-align: left;
+            width: 100%;
+        }
+
+        #options-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 結果頁樣式優化 */
+        .result-header-container {
+            width: 100%;
+            /* 強制保持 1:1 正方形比例，因容器寬 450px，故圖片為 450x450 */
+            aspect-ratio: 1 / 1;
+            position: relative;
+            margin: -30px -30px 20px -30px;
+            width: calc(100% + 60px);
+            overflow: hidden;
+        }
+
+        .result-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+        }
+
+        /* 漸層遮罩 */
+        .result-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, transparent, var(--card-bg));
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 6px 18px;
+            background: var(--tech-blue);
+            color: white;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .character-pair {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: var(--tech-dark);
+        }
+        
+        .match-rate {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: -webkit-linear-gradient(45deg, var(--tech-blue), var(--secondary-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        /* 圖表區塊 */
+        .chart-box {
+            width: 100%;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .chart-title {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .chart-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+        }
+
+        .chart-label {
+            width: 70px;
+            color: var(--tech-dark);
+            font-weight: bold;
+        }
+
+        .chart-bar-bg {
+            flex-grow: 1;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-left: 10px;
+        }
+
+        .chart-bar-fill {
+            height: 100%;
+            background: var(--tech-blue);
+            border-radius: 4px;
+            width: 0;
+            transition: width 1s ease-out;
+        }
+
+        .result-desc {
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #444;
+            margin-bottom: 25px;
+        }
+
+        /* 聯繫按鈕樣式 (CTA) */
+        .contact-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ff5858, #ff8fab);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(255, 88, 88, 0.3);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 88, 88, 0.4);
+        }
+
+        .retry-btn {
+            background: transparent;
+            color: var(--text-gray);
+            border: 1px solid #ddd;
+            padding: 10px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .retry-btn:hover {
+            background: #f1f1f1;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 88, 88, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 88, 88, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 88, 88, 0); }
+        }
+
+        /* 載入動畫 */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--tech-blue);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-bar"></div>
+    
+    <div id="start-screen" class="content screen active">
+        <img src="GMC_LOGO.png" alt="GMC Logo" class="logo-img">
+        <h1>GMC 基因婚配中心</h1>
+        <div class="subtitle">GENETIC MATCHMAKING CENTER</div>
+        
+        <img src="cover.png" alt="Cover Image" class="hero-image">
+        
+        <p class="description">
+            <b>【官方公告】</b><br>
+            為了提升多夫家庭的穩定性，GMC 啟動了最新的「深層心理適配算法」。<br>
+            系統將略過表層偏好，直接掃描您潛意識中對「權力、情感、安全感」的真實渴望。<br>
+            <br>
+            請憑直覺回答，系統將為您匹配最適合的雙夫組合。
+        </p>
+        <button class="btn btn-start" onclick="startQuiz()">讀取基因數據...</button>
+    </div>
+
+    <div id="quiz-screen" class="content screen">
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+        <h2 id="question-text">問題載入中...</h2>
+        <div id="options-container">
+            </div>
+    </div>
+
+    <div id="loading-screen" class="content screen">
+        <div class="loader"></div>
+        <h2 style="color:var(--tech-blue)">正在進行基因序列比對</h2>
+        <p style="font-size:0.9rem; color:#888">
+            分析潛意識渴望...<br>
+            計算費洛蒙相容性...<br>
+            檢索人口資料庫...
+        </p>
+    </div>
+
+    <div id="result-screen" class="content screen" style="padding-top:0; display:none;">
+        <div class="result-header-container">
+            <img id="result-img" src="" alt="Character Image" class="result-img">
+            <div class="result-overlay"></div>
+        </div>
+
+        <div class="result-badge">GMC 匹配完成</div>
+        <div class="character-pair" id="character-pair">角色 & 角色</div>
+        <div class="match-rate">適配度 <span id="match-percent">99%</span></div>
+
+        <div class="chart-box">
+            <div class="chart-title">GMC 綜合適性分析表</div>
+            
+            <div class="chart-row">
+                <span class="chart-label">情感依賴</span>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" id="bar-emotion" style="background:#ff8fab"></div></div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">安全係數</span>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" id="bar-safety" style="background:#4a6fa5"></div></div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">刺激與風險</span>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" id="bar-risk" style="background:#fb6f92"></div></div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">物質需求</span>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" id="bar-money" style="background:#ffd166"></div></div>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">掌控慾望</span>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" id="bar-control" style="background:#06d6a0"></div></div>
+            </div>
+        </div>
+
+        <div class="result-desc" id="result-desc">
+            結果描述...
+        </div>
+
+        <a id="contact-link" href="#" target="_blank" class="contact-btn">
+            請盡快與他們聯繫 ➜
+        </a>
+
+        <button class="retry-btn" onclick="location.reload()">重新進行匹配</button>
+    </div>
+</div>
+
+<script>
+    // 題目資料
+    const rawQuestions = [
+        {
+            text: "Q1. 當妳感到極度疲憊時，什麼樣的環境能讓妳最快「充電」？",
+            options: [
+                { text: "充滿生活氣息的空間，有人在一旁做著瑣事，不說話也很安心", type: "B" },
+                { text: "遠離塵囂的頂級度假地，沒有任何人打擾，只有極致的享受", type: "E" },
+                { text: "一個絕對有序、安靜的房間，所有的混亂都被擋在門外", type: "D" },
+                { text: "充滿陽光的戶外，或是有人能逗我笑、拉著我動起來", type: "A" },
+                { text: "雖然危險但充滿強烈情感張力的地方，讓我忘記疲憊", type: "C" }
+            ]
+        },
+        {
+            text: "Q2. 在一段關係中，妳最不能接受的是什麼？",
+            options: [
+                { text: "生活如一潭死水，沒有任何樂趣與新鮮感", type: "A" },
+                { text: "對方太過軟弱，無法在關鍵時刻保護我或替我做決定", type: "C" },
+                { text: "不穩定的情感，或是讓我感到被冷落、不被重視", type: "B" },
+                { text: "失控與越界，我不喜歡計畫被打亂的感覺", type: "D" },
+                { text: "平庸與貧乏，無論是物質上還是精神上", type: "E" }
+            ]
+        },
+        {
+            text: "Q3. 關於「承諾」，妳更傾向相信哪一種表現？",
+            options: [
+                { text: "比起言語，我更相信長年累月的陪伴與行動", type: "B" },
+                { text: "直接而熱烈的告白，當下的眼神是不會騙人的", type: "A" },
+                { text: "即使嘴上不說，但會用龐大的資源與實力為我鋪路", type: "E" },
+                { text: "一種近乎契約般的忠誠，建立在責任與原則之上", type: "D" },
+                { text: "那種為了我願意與世界為敵的瘋狂", type: "C" }
+            ]
+        },
+        {
+            text: "Q4. 如果你的伴侶們發生了衝突，妳潛意識裡希望？",
+            options: [
+                { text: "希望他們能像成年人一樣理性溝通，不要情緒化", type: "D" },
+                { text: "看他們為了爭奪我而吃醋較勁，其實心裡有點暗爽", type: "E" },
+                { text: "打一架也沒關係，只要他們最後能服從我就好", type: "C" },
+                { text: "希望他們能互補，一個動一個靜，維持家庭的平衡", type: "A" },
+                { text: "無論如何不要影響到我們的感情，和諧最重要", type: "B" }
+            ]
+        },
+        {
+            text: "Q5. 妳認為什麼樣的「距離感」最迷人？",
+            options: [
+                { text: "零距離。我喜歡像家人一樣親密無間，無話不談", type: "B" },
+                { text: "仰望的距離。對方在某個領域強大到讓我崇拜", type: "E" },
+                { text: "拉扯的距離。忽遠忽近，在失控邊緣試探", type: "C" },
+                { text: "尊重的距離。即使親密，我們也保有獨立完整的靈魂", type: "D" },
+                { text: "並肩的距離。我們可以像玩伴一樣一起探索世界", type: "A" }
+            ]
+        },
+        {
+            text: "Q6. 面對一個極度強勢的追求者，妳的反應是？",
+            options: [
+                { text: "感到厭煩，我喜歡平等且尊重的互動", type: "D" },
+                { text: "看他的條件。如果他夠優秀，我允許他的強勢", type: "E" },
+                { text: "激起我的征服慾，看誰先馴服誰", type: "C" },
+                { text: "有點害怕，我比較喜歡溫柔引導這種類型的", type: "B" },
+                { text: "直球對決，如果不喜歡就直接拒絕，不拖泥帶水", type: "A" }
+            ]
+        },
+        {
+            text: "Q7. 妳內心深處最渴望從婚姻中獲得什麼？",
+            options: [
+                { text: "被堅定選擇的歸屬感", type: "B" },
+                { text: "永不褪色的激情與快樂", type: "A" },
+                { text: "絕對的權力與支配", type: "C" },
+                { text: "階級的跨越與優越感", type: "E" },
+                { text: "穩定的秩序與正義感", type: "D" }
+            ]
+        },
+        {
+            text: "Q8. 哪一種「反差」最能擊中妳的心？",
+            options: [
+                { text: "在外冷靜理智，但在我面前會失控、展現脆弱", type: "D" },
+                { text: "平時看起來兇狠危險，其實對我意外地聽話護短", type: "C" },
+                { text: "外表高傲難以接近，其實內心是個渴望愛的小孩", type: "E" },
+                { text: "看起來陽光大方，其實佔有慾很強，只想獨佔我", type: "A" },
+                { text: "平時沈默寡言，但其實把我的每件小事都記在心裡", type: "B" }
+            ]
+        }
+    ];
+
+    // 結果資料庫 (含 PNG 圖片與網址)
+    const results = {
+        "A": {
+            img: "001.png", 
+            pair: "夏陽 & 沐森",
+            url: "https://abr.ge/h1czjdm",
+            stats: { emotion: 80, safety: 60, risk: 40, money: 50, control: 30 },
+            desc: "<b>GMC 基因配對分析：<br>【互補型靈魂伴侶】</b><br><br>您的基因渴望著「純粹」與「流動」。<br>您不需要過於沈重的枷鎖，也不喜歡一成不變的生活。夏陽的熱情如火與沐森的冷靜如水，正是您生命中缺少的兩塊拼圖。<br><br>這是一個充滿活力的組合。夏陽會帶妳去體驗世界，而沐森會在家裡為妳留一盞燈。雖然他們在戀愛經驗上是一張白紙，但這份笨拙的真誠，將給妳帶來最無負擔的愛。"
+        },
+        "B": {
+            img: "002.png", 
+            pair: "慕寒 & 季秋",
+            url: "https://abr.ge/rfrgco5",
+            stats: { emotion: 95, safety: 90, risk: 10, money: 60, control: 50 },
+            desc: "<b>GMC 基因配對分析：<br>【深情羈絆型伴侶】</b><br><br>您的基因渴望著「安全感」與「被珍視」。<br>對於那些稍縱即逝的激情，您更看重長久的陪伴。慕寒是看著妳長大的守護者，季秋是默默仰望妳的仰慕者。<br><br>這對組合是時間釀造的酒。他們對您的了解甚至超過您自己。在這裡，您不需要偽裝堅強，因為他們會接住您所有的情緒。這是一份溫柔到讓人想落淚的深情。"
+        },
+        "C": {
+            img: "003.png", 
+            pair: "佟夜 & 南宸",
+            url: "https://abr.ge/su330u",
+            stats: { emotion: 50, safety: 20, risk: 95, money: 80, control: 90 },
+            desc: "<b>GMC 基因配對分析：<br>【強權征服型伴侶】</b><br><br>您的基因渴望著「張力」與「極致」。<br>普通的溫柔無法滿足您，您需要的是能與您靈魂共震的強者。佟夜的算計與南宸的暴力，是黑道世界的兩極，而您是唯一能讓這兩股力量平衡的中心。<br><br>這段關係充滿了危險的魅力。他們會為了爭奪您的注視而爭鬥，也會為了保護您而聯手屠城。準備好成為地下世界的女王了嗎？"
+        },
+        "D": {
+            img: "004.png", 
+            pair: "錫川 & 白棠",
+            url: "https://abr.ge/3lb654",
+            stats: { emotion: 60, safety: 85, risk: 30, money: 70, control: 80 },
+            desc: "<b>GMC 基因配對分析：<br>【禁慾秩序型伴侶】</b><br><br>您的基因渴望著「理智」與「崩壞」。<br>制服下的克制與壓抑最讓您著迷。錫川是恪守規則的刑警，白棠是玩弄人心的檢察官，他們代表著社會的秩序，卻在對您的慾望中逐漸失控。<br><br>這是一種成人的、複雜的愛。表面上相敬如賓，私底下卻波濤洶湧。他們將責任視為信仰，而保護您，是他們唯一的共同信仰。"
+        },
+        "E": {
+            img: "005.png", 
+            pair: "阿茲 & 卡斯",
+            url: "https://abr.ge/cefxo5",
+            stats: { emotion: 40, safety: 50, risk: 70, money: 99, control: 85 },
+            desc: "<b>GMC 基因配對分析：<br>【頂級掠奪型伴侶】</b><br><br>您的基因渴望著「奢華」與「臣服」。<br>您天生就該站在頂端俯瞰世界。阿茲的傲嬌與卡斯的野性，分別代表了兩大財團的勢力。他們之間的競爭關係，將轉化為對您極致的寵愛。<br><br>這是一場華麗的博弈。他們會用全世界的資源來博您一笑。在這段關係中，您將體驗到何謂真正的「佔有」與「被佔有」。"
+        }
+    };
+
+    let currentQuestion = 0;
+    let scores = { "A": 0, "B": 0, "C": 0, "D": 0, "E": 0 };
+    let shuffledQuestions = [];
+
+    // 洗牌演算法
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startQuiz() {
+        shuffledQuestions = rawQuestions; // 這裡可以選擇要不要洗牌 shuffleArray([...rawQuestions]);
+        document.getElementById('start-screen').classList.remove('active');
+        setTimeout(() => {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('quiz-screen').classList.add('active');
+            showQuestion();
+        }, 400);
+    }
+
+    function showQuestion() {
+        const q = shuffledQuestions[currentQuestion];
+        document.getElementById('question-text').textContent = q.text;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        const progress = ((currentQuestion) / shuffledQuestions.length) * 100;
+        document.getElementById('progress').style.width = `${progress}%`;
+
+        const shuffledOptions = shuffleArray([...q.options]);
+
+        shuffledOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.textContent = opt.text;
+            btn.onclick = () => selectOption(opt.type);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectOption(type) {
+        scores[type]++;
+        currentQuestion++;
+
+        if (currentQuestion < shuffledQuestions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('loading-screen').classList.add('active');
+
+        setTimeout(() => {
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('loading-screen').classList.remove('active');
+            
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.style.display = 'flex';
+            resultScreen.classList.add('active');
+            
+            calculateFinalResult();
+        }, 2500);
+    }
+
+    function calculateFinalResult() {
+        let maxScore = -1;
+        let resultType = 'A';
+        
+        const types = Object.keys(scores);
+        shuffleArray(types).forEach(type => {
+            if (scores[type] > maxScore) {
+                maxScore = scores[type];
+                resultType = type;
+            }
+        });
+
+        const data = results[resultType];
+
+        // 設定圖片 (png)
+        document.getElementById('result-img').src = data.img;
+        
+        // 設定文字
+        document.getElementById('character-pair').textContent = data.pair;
+        document.getElementById('result-desc').innerHTML = data.desc;
+        
+        // 設定連結
+        const contactLink = document.getElementById('contact-link');
+        contactLink.href = data.url;
+        
+        // 設定匹配度
+        const matchRate = Math.floor(Math.random() * (99 - 95 + 1)) + 95;
+        document.getElementById('match-percent').textContent = matchRate + "%";
+
+        // 設定圖表
+        setTimeout(() => {
+            document.getElementById('bar-emotion').style.width = data.stats.emotion + "%";
+            document.getElementById('bar-safety').style.width = data.stats.safety + "%";
+            document.getElementById('bar-risk').style.width = data.stats.risk + "%";
+            document.getElementById('bar-money').style.width = data.stats.money + "%";
+            document.getElementById('bar-control').style.width = data.stats.control + "%";
+        }, 300);
+    }
+</script>
+
+</body>
+</html>
